@@ -50,7 +50,7 @@ test('blocks session, origin, survey and missing backend before provider',async(
   }
 });
 test('rejects oversized and malformed bodies before forwarding, including escaped JSON',async()=>{
-  for(const [body,status] of [['{',422],[JSON.stringify({prompt:' '}),422],[JSON.stringify({prompt:'x'.repeat(12001)}),422],['x'.repeat(80001),413],[JSON.stringify({prompt:'\n'.repeat(12000)}),422]]) {
+  for(const [body,status] of [['{',422],[JSON.stringify({prompt:' '}),422],[JSON.stringify({prompt:'x'.repeat(24001)}),422],['x'.repeat(80001),413],[JSON.stringify({prompt:'\n'.repeat(12000)}),422]]) {
     const r=route();assert.equal((await r.POST(request(body))).status,status);assert.equal(r.calls.length,0);
   }
 });
@@ -103,4 +103,10 @@ test('editing sends explicit empty text, labels and returns the new version for 
   const result=await a.saveAgentEdit('old-version',{},data);assert.equal(result.savedId,'saved-version');
   assert.equal(a.calls[0].additional_instructions,'');assert.equal(a.calls[0].script,'');assert.equal(a.calls[0].labels.length,1);
   const failed=actions(true,true);assert.ok((await failed.saveAgentEdit('old-version',{},data)).error);
+});
+
+test('accepts the current 24000 character prompt boundary', async () => {
+  const r = route();
+  assert.equal((await r.POST(request(JSON.stringify({prompt:'x'.repeat(24000)})))).status, 200);
+  assert.equal(JSON.parse(r.calls[0].init.body).prompt.length, 24000);
 });
