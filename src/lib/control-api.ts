@@ -51,7 +51,7 @@ export type CampaignPreflight = {
   ready: boolean; data_source_ready: boolean; adapter_available: boolean;
   healthcheck_ok: boolean; eligible_recipients: number; count_truncated: boolean;
   invalid_recipients: number;
-  issues: Array<"data_source_not_ready" | "adapter_not_configured" | "healthcheck_failed" | "no_eligible_recipients" | "invalid_recipients" | "recipient_count_truncated">;
+  issues: string[];
   adapter_type?: string | null;
   debug_error?: string | null;
 };
@@ -167,11 +167,16 @@ export type AgentVariable = {
   required: boolean;
   description: string;
 };
+export type AgentConfigurationIssue = {
+  code: string; severity: "error" | "warning" | "info"; message: string; field: string;
+};
 export type AgentProfileRecord = {
   id: string; organization_id: string; profile_key: string; agent_definition_key: "generativo" | "collections" | "rac" | "survey"; version: number;
   agent_name: string; company_name: string; personality: string;
   script: string; flow_scenarios: string; objective: string; additional_instructions: string;
   source_prompt?: string;
+  configuration_issues?: AgentConfigurationIssue[];
+  instruction_source?: "source_prompt" | "profile_fields";
   payment_options: PaymentOptions;
   voice_id: string | null; created_at: string;
   agent_variables?: AgentVariable[];

@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentConfigurationNotices } from "@/components/agent-configuration-notices";
 import { VariablesEditor } from "../../variables-editor";
 import { detectedVariables } from "@/lib/agent-variables";
 import type { AgentVariable } from "@/lib/control-api";
@@ -64,6 +65,9 @@ export function EditAgentForm({ agent, existingLabels = EMPTY_LABELS, library = 
 
   return (
     <form action={formAction} className={`campaign-edit-form ${styles.form}`}>
+      <AgentConfigurationNotices issues={agent.configuration_issues} instructionSource={agent.instruction_source} />
+      {sourcePrompt && <p className="muted">Para cambiar las reglas de las llamadas, edita y vuelve a importar el prompt original. Los campos extraídos se conservan como resumen.</p>}
+
       <section className="edit-section">
         <div className={styles.sectionHeading}>
           <p className="eyebrow">Identidad del agente</p>

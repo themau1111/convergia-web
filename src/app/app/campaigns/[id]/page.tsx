@@ -1,3 +1,4 @@
+import { preflightMessage } from "@/lib/preflight-messages";
 import { TelephonyResult } from "@/components/telephony-result";
 import { CampaignReport } from "@/components/campaign-report";
 import Link from "next/link";
@@ -56,7 +57,8 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
       <section className={`preflight-card ${preflight?.ready ? "ready" : "blocked"}`}>
         <div><p className="eyebrow">Prevalidación sin llamadas</p><h2>{preflight?.ready ? "Campaña lista" : "Campaña bloqueada"}</h2><small>No muestra destinatarios ni genera intentos.</small></div>
         <dl><div><dt>Elegibles</dt><dd>{preflight ? `${preflight.eligible_recipients}${preflight.count_truncated ? "+" : ""}` : "—"}</dd></div><div><dt>Fuente</dt><dd>{preflight?.data_source_ready ? "Lista" : "Pendiente"}</dd></div><div><dt>Adaptador</dt><dd>{preflight?.adapter_available ? "Disponible" : `Sin configurar${preflight?.adapter_type ? ` (${preflight.adapter_type})` : ""}`}</dd></div><div><dt>Registros inválidos</dt><dd>{preflight?.invalid_recipients ?? "—"}</dd></div></dl>
-        {preflight?.issues.length ? <ul>{preflight.issues.map((issue) => <li key={issue}>{({ data_source_not_ready: "La fuente aún no está verificada.", adapter_not_configured: "El adaptador todavía no tiene conexión configurada. Crea una nueva campaña y selecciona una cartera de tipo CSV.", healthcheck_failed: "La fuente no respondió al chequeo de salud.", no_eligible_recipients: "La cartera no tiene destinatarios elegibles.", invalid_recipients: "Hay destinatarios con ID o teléfono inválido, o sin saldo positivo para el recordatorio.", recipient_count_truncated: "El conteo superó el límite de previsualización." })[issue]}</li>)}</ul> : null}
+        {preflight?.issues.length ? <ul>{preflight.issues.map((issue) => <li key={issue}>{preflightMessage(issue)}</li>)}</ul> : null}
+        {preflight?.issues.some((issue) => issue.startsWith("profile_")) && <Link className="secondary-action" href={`/app/agents/${campaign.agent_profile.id}/edit`}>Revisar instrucciones del agente</Link>}
         {preflight?.debug_error ? <p style={{fontSize:"0.75rem",color:"#888",marginTop:"0.5rem",fontFamily:"monospace",wordBreak:"break-all"}}>{preflight.debug_error}</p> : null}
       </section>
 

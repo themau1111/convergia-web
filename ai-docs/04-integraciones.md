@@ -1,7 +1,7 @@
 ---
 type: integrations
 status: current
-updated: 2026-10-23
+updated: 2026-11-28
 ---
 # Integraciones
 
@@ -194,3 +194,21 @@ mantiene su prueba dedicada. La confirmación explícita sigue siendo obligatori
 ## Voz unificada de cobranza
 
 `GET /v1/configuration/collections-voice` devuelve la política efectiva autenticada (nombre, modelo y velocidad). El layout de Agentes la consulta sólo desde el servidor y muestra el ajuste común para campañas existentes y nuevas. Los formularios de cobranza ya no ofrecen una selección de voz que el runtime sustituiría; la voz almacenada en versiones anteriores se identifica como histórica. Encuestas conserva su configuración separada.
+
+## Avisos de calidad del perfil — cambio en rama 2026-11-28
+
+Los perfiles pueden incluir `configuration_issues` (código, gravedad, mensaje) e
+`instruction_source`. El detalle y edición muestran errores o avisos y explican si
+se ejecuta el original completo o los campos separados. Sin esos campos, conserva
+compatibilidad con el backend anterior. Las campañas traducen los códigos de
+preflight a mensajes accionables y enlazan la revisión del perfil. FastAPI mantiene
+la autoridad del bloqueo; la web no analiza ni modifica reglas de negociación.
+`tests/agent-configuration-notices.test.mjs` cubre mensajes, compatibilidad y escape.
+Esta implementación no publica ni cambia campañas o llamadas.
+Relacionado: [[02-arquitectura]], [[05-operacion]].
+
+Verificación local: 39 pruebas correctas, lint, tipos y build Webpack; vista previa
+del componente real en Playwright a 1280 y 390 px, consola sin errores/avisos.
+Es una vista sintética sin sesión ni backend productivo. React Doctor no encontró
+incidencias en el diff (75/100 global). Turbopack falló por permisos de procesos/
+puertos del entorno; Webpack compiló. No se ha publicado este cambio.

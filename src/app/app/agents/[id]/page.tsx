@@ -1,3 +1,4 @@
+import { AgentConfigurationNotices } from "@/components/agent-configuration-notices";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -39,6 +40,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ id
         </div>
       </header>
 
+      <AgentConfigurationNotices issues={agent.configuration_issues} instructionSource={agent.instruction_source} />
       <div className="agent-detail-grid">
         <section className="edit-section">
           <p className="eyebrow">Identidad</p>
