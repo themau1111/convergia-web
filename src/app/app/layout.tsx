@@ -1,4 +1,5 @@
 import { controlApiFailureCode, getCurrentMembership } from "@/lib/control-api";
+import { OperationsUnavailable } from "@/components/operations-unavailable";
 import { AdministrativeAssistant } from "@/components/administrative-assistant";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { redirect } from "next/navigation";
@@ -21,6 +22,9 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
       redirect("/login?reason=session");
     }
     if (code === "control_api_403") redirect("/access");
+    if (code === "control_api_unavailable" || /^control_api_5\d\d$/.test(code ?? "")) {
+      return <OperationsUnavailable />;
+    }
     throw error;
   }
   const roleLabel = roleLabels[membership.role];

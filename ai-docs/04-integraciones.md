@@ -1,7 +1,7 @@
 ---
 type: integrations
 status: current
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 # Integraciones
 
@@ -212,3 +212,19 @@ del componente real en Playwright a 1280 y 390 px, consola sin errores/avisos.
 Es una vista sintética sin sesión ni backend productivo. React Doctor no encontró
 incidencias en el diff (75/100 global). Turbopack falló por permisos de procesos/
 puertos del entorno; Webpack compiló. No se ha publicado este cambio.
+
+## Caída del backend — 2026-11-30
+
+Una falla de transporte de FastAPI se convierte en `control_api_unavailable`, sin
+registrar tokens, URL o error crudo y sin reintentar escrituras. El layout autenticado
+muestra recuperación explícita ante esa condición o HTTP 5xx; 401/403 conservan sus
+redirecciones. El límite de error en `src/app/error.tsx` cubre también el layout
+`/app`, que no queda protegido por su propio `app/error.tsx`. Reintentar hace una
+petición nueva, sin reenviar acciones de negocio.
+
+`GET /api/health` sigue siendo liveness. `GET /api/ready` prueba la conexión pública
+del servidor web al `/ready` de cobranza, con cota de 3 s; devuelve 503 si no está
+listo y no publica detalles del backend. No certifica autorización ni conversación.
+La falta de acceso a AWS impide atribuir la caída a red, instancia o plan de cuenta.
+
+Relacionado: [[05-operacion]].

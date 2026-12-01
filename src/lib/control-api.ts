@@ -239,15 +239,22 @@ async function controlApi<T>(path: string, init?: RequestInit, workspace?: "coll
   }
   const baseUrl = workspaceUrl(targetWorkspace);
   if (!baseUrl) throw new ControlApiError("missing_control_api_url");
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${session.accessToken}`,
-      ...(init?.headers ?? {}),
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...init,
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    // Do not log the request, token or raw transport error. Never retry writes.
+    console.warn(JSON.stringify({ event: "control_api_failure", code: "unavailable" }));
+    throw new ControlApiError("control_api_unavailable");
+  }
   if (!response.ok) {
     console.warn(JSON.stringify({ event: "control_api_failure", status: response.status }));
     throw new ControlApiError(`control_api_${response.status}`);
