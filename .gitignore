@@ -10,3 +10,6 @@ output/
 npm-debug.log*
 .DS_Store
 .vercel
+
+# Preferencias locales de Claude Code.
+.claude/settings.local.json
