@@ -5,7 +5,7 @@ export type ImportSheet = {
   suggested_mapping: ImportMapping; ambiguous_fields: string[]; header_signature: string; data_rows: number;
 };
 export type ImportProfile = { id: string; name: string; header_signature: string; options: ImportOptions; version: number };
-export type ImportAnalysis = { sheets: ImportSheet[]; selected_sheet: string; profiles: ImportProfile[]; matched_profile_id: string | null };
+export type ImportAnalysis = { sheets: ImportSheet[]; selected_sheet: string; profiles: ImportProfile[]; matched_profile_id: string | null; phone_column?: number };
 export type ImportResult = { inserted: number; updated: number; unchanged: number; skipped: number; errors: { row: number; reason: string }[]; already_applied?: boolean };
 export type ImportPreview = ImportResult & {
   preview_id: string; expires_at: string; source_rows: number; normalized_contacts: number;

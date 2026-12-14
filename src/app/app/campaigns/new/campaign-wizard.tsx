@@ -89,6 +89,8 @@ export function CampaignWizard({
   const [fileError, setFileError] = useState("");
   // Incrementing key forces the <input type="file"> to remount (clearing its selection)
   const [fileInputKey, setFileInputKey] = useState(0);
+  // null = auto-detected by backend; number = user override or confirmed auto-detection
+  const [phoneColumn, setPhoneColumn] = useState<number | null>(null);
 
   // ── AI mapping suggestion state ──────────────────────────────────────────────
   const [suggestLoading, setSuggestLoading] = useState(false);
@@ -98,7 +100,7 @@ export function CampaignWizard({
   const [draft, setDraft] = useState({
     name: "",
     agentProfileVersionId: agentProfiles[0]?.id ?? "",
-    // variableMapping: agentVariableName → 0-based column index (0 = phone, so valid ≥ 1)
+    // variableMapping: agentVariableName → 0-based column index (must differ from phoneColIdx)
     variableMapping: {} as Record<string, number | null>,
     rounds: 1,
     cooldownMinutes: 60,
@@ -130,10 +132,13 @@ export function CampaignWizard({
 
   const fileColumns = useMemo(() => selectedSheet?.columns ?? [], [selectedSheet]);
 
-  /** Columns available for agent-variable mapping (exclude column 0 = phone). */
+  // Columna de teléfono detectada: usar override del usuario o la detectada por el backend.
+  const phoneColIdx = phoneColumn ?? fileAnalysis?.phone_column ?? 0;
+
+  /** Columns available for agent-variable mapping (exclude the phone column). */
   const mappableColumns = useMemo(
-    () => fileColumns.filter((c) => c.index > 0),
-    [fileColumns],
+    () => fileColumns.filter((c) => c.index !== phoneColIdx),
+    [fileColumns, phoneColIdx],
   );
 
   const columnByIndex = useMemo(() => new Map(fileColumns.map(column => [column.index, column])), [fileColumns]);
@@ -214,6 +219,7 @@ export function CampaignWizard({
     setSuggestLoading(false);
     setFileError("");
     setFileInputKey((k) => k + 1);
+    setPhoneColumn(null);
   }
 
   function selectAgent(id: string) {
@@ -234,6 +240,8 @@ export function CampaignWizard({
       agent_profile_version_id: draft.agentProfileVersionId,
       ...(selectedSheet ? { sheet: selectedSheet.name, header_row: selectedSheet.header_row } : {}),
       column_mapping: Object.fromEntries(Object.entries(draft.variableMapping).filter(([,index]) => index != null).map(([name,index]) => [name, `variable_${index}`])),
+      // Enviar la columna de teléfono confirmada (auto-detectada o corregida por el usuario).
+      ...(phoneColumn !== null ? { phone_column: phoneColumn } : {}),
     };
   }
 
@@ -256,6 +264,10 @@ export function CampaignWizard({
       if (requestId !== analysisRequest.current) return null;
       setReviewedMapping(JSON.stringify(draft.variableMapping));
       setFileAnalysis(data);
+      // Registrar la columna de teléfono detectada (solo si aún no hay override del usuario).
+      if (phoneColumn === null && data.phone_column !== undefined) {
+        setPhoneColumn(data.phone_column);
+      }
       return data;
     } catch (cause) {
       if (requestId === analysisRequest.current) setFileError(cause instanceof Error ? cause.message : "No se pudo analizar el archivo");
@@ -516,8 +528,8 @@ export function CampaignWizard({
             <>
               <h1>Base de contactos</h1>
               <p className="muted">
-                Carga el archivo con los destinatarios. La <strong>primera columna</strong> debe ser
-                el número de teléfono.
+                Carga el archivo con los destinatarios. La columna de teléfono se detecta
+                automáticamente por encabezado o contenido; puedes corregirla si es necesario.
               </p>
 
               {fileLoading ? (
@@ -569,11 +581,35 @@ export function CampaignWizard({
                       </div>
                     ))}
                     <div>
-                      <dt>Columna 1</dt>
-                      <dd>📞 Teléfono (fijo)</dd>
+                      <dt>Columna de teléfono</dt>
+                      <dd>
+                        <select
+                          aria-label="Columna que contiene el teléfono"
+                          value={phoneColIdx}
+                          style={{ fontSize: 13, maxWidth: 260 }}
+                          onChange={(e) => {
+                            const newIdx = Number(e.target.value);
+                            setPhoneColumn(newIdx);
+                            setReviewedMapping("");
+                            // Limpiar variables que colisionen con la nueva columna de teléfono
+                            setDraft((prev) => ({
+                              ...prev,
+                              variableMapping: Object.fromEntries(
+                                Object.entries(prev.variableMapping).filter(([, v]) => v !== newIdx),
+                              ),
+                            }));
+                          }}
+                        >
+                          {fileColumns.map((col) => (
+                            <option key={col.index} value={col.index}>
+                              Col. {col.index + 1}: {col.header}
+                            </option>
+                          ))}
+                        </select>
+                      </dd>
                     </div>
                     {fileColumns
-                      .filter((c) => c.index > 0)
+                      .filter((c) => c.index !== phoneColIdx)
                       .map((col) => (
                         <div key={col.index}>
                           <dt>Columna {col.index + 1}</dt>
