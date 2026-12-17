@@ -337,6 +337,11 @@ export async function getQualityCalls(limit = 200): Promise<QualityCallRecord[]>
   return controlApi<QualityCallRecord[]>(`/v1/quality/calls?limit=${limit}`);
 }
 
+export async function getSurveyVoiceConfig(): Promise<{ policy_id?: string; voice_id?: string; model_id?: string; enforced?: boolean } | null> {
+  try { return await controlApi<{ policy_id?: string; voice_id?: string; model_id?: string; enforced?: boolean }>("/v1/configuration/collections-voice", undefined, "survey"); }
+  catch { return null; }
+}
+
 export async function getQualityConversation(callUuid: string): Promise<QualityConversation> {
   return controlApi<QualityConversation>(`/v1/quality/calls/${encodeURIComponent(callUuid)}`);
 }
