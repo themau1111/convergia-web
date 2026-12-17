@@ -216,7 +216,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Prom
                       }
                     </span>
                     {!item.is_manual && (
-                      <span style={{ fontSize: 11, color: "var(--muted)" }}>r{item.round_number}</span>
+                      <span style={{ fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap" }}>Ronda {item.round_number}</span>
                     )}
                   </div>
                   {!item.is_manual && <div className="quality-outcome"><small>Resultado telefónico</small><TelephonyResult value={item.telephony_result} /></div>}
@@ -261,8 +261,10 @@ export default async function QualityPage({ searchParams }: { searchParams: Prom
                     <p>{event.text}</p>
                   </div>
                 ))}
-                {selectedMeta?.recording_available && (
+                {selectedMeta.recording_available ? (
                   <RecordingPlayer key={selectedMeta.call_uuid} callUuid={selectedMeta.call_uuid} finishedAt={selectedMeta.completed_at ?? selected?.completed_at ?? null} />
+                ) : (
+                  <p className="muted">La grabación aún no está disponible para reproducir o descargar.</p>
                 )}
                 {!selected?.events.length && (
                   <p className="muted">No hay conversación disponible para esta llamada. Puedes consultar su resultado telefónico y las etiquetas registradas.</p>
