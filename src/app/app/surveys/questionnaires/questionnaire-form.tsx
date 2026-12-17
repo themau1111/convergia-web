@@ -14,7 +14,7 @@ export function QuestionnaireForm() {
     <p className="muted">Guarda un borrador. La publicación congela la versión y cualquier cambio posterior requiere una versión nueva.</p>
     <div className="form-grid">
       <label>Nombre<input name="name" required placeholder="Encuesta de percepción" /></label>
-      <label>Clave estable<input name="questionnaire_key" pattern="[a-zA-Z0-9 _-]+" placeholder="percepcion_nl_2027" /></label>
+      <label>Clave estable<input name="questionnaire_key" pattern="[-a-zA-Z0-9 _]+" placeholder="percepcion_nl_2027" /></label>
       <label className="wide-field">Presentación y consentimiento<textarea name="introduction_text" required rows={3} placeholder="Hola, realizamos una encuesta... ¿acepta participar?" /></label>
       <input type="hidden" name="questions_json" value={JSON.stringify(serialized)} />
       <div className="wide-field survey-question-editor"><strong>Preguntas</strong>{questions.map((question, index) => <div className="survey-question-input" key={index}>

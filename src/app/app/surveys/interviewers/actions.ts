@@ -11,9 +11,11 @@ export async function createInterviewerAction(_: InterviewerState, form: FormDat
   const company_name = String(form.get("company_name") ?? "").trim();
   const personality = String(form.get("personality") ?? "").trim();
   if (!agent_name || !company_name || !personality) return { error: "Completa los datos del entrevistador." };
+  let profileId: string;
   try {
     const profile = await createAgentProfile({ profile_key: `${slug(company_name)}-${slug(agent_name)}`, agent_name, company_name, personality,
       agent_definition_key: "survey", objective: "Entrevista neutral y cuestionario aprobado", script: String(form.get("script") ?? "").trim(), flow_scenarios: String(form.get("flow_scenarios") ?? "").trim() });
-    redirect(`/app/surveys/interviewers?created=${profile.id}`);
+    profileId = profile.id;
   } catch { return { error: "No fue posible crear el entrevistador. Revisa que la clave no exista." }; }
+  redirect(`/app/surveys/interviewers?created=${profileId}`);
 }
